@@ -1,0 +1,15 @@
+Animals-10
+animals
+CIFAR-10-batches-py
+# Editor directories and files
+.vscode/*
+.ipynb_checkpoints
+mycode/*.npy
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
