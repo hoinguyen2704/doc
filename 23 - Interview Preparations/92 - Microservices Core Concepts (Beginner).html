@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microservices Core Concepts (Beginner)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f9f9f9;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --code-bg: #282c34;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.8;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 50px 60px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+        }
+
+        /* --- Header --- */
+        h1.article-title {
+            font-family: 'Merriweather', serif;
+            font-size: 2.4em;
+            color: var(--primary-color);
+            margin-bottom: 30px; /* Tăng margin lên chút vì đã bỏ dòng meta */
+            line-height: 1.3;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        /* --- Body Content --- */
+        .content { font-family: 'Merriweather', serif; font-size: 1.1em; color: #2c3e50; }
+        
+        .content h2 { margin-top: 40px; font-family: 'Roboto', sans-serif; font-weight: 700; color: var(--primary-color); border-left: 4px solid var(--accent-color); padding-left: 15px; }
+        .content h3 { margin-top: 30px; font-family: 'Roboto', sans-serif; font-weight: 600; }
+        .content p { margin-bottom: 20px; }
+
+        /* --- Links & Icons --- */
+        a { color: var(--accent-color); text-decoration: none; font-weight: 500; border-bottom: 1px dotted transparent; transition: all 0.2s; }
+        a:hover { border-bottom-color: var(--accent-color); color: #2980b9; }
+
+        /* Tự động thêm icon cho link */
+        .content a[href^="http"]:not([href*="udemy.com"])::after {
+            content: '\f35d'; /* Icon External Link */
+            font-family: "Font Awesome 6 Free"; font-weight: 900;
+            margin-left: 5px; font-size: 0.8em; opacity: 0.7;
+        }
+        .content a[href$=".pdf"]::before {
+            content: '\f1c1'; /* PDF Icon */
+            font-family: "Font Awesome 6 Free"; font-weight: 900;
+            margin-right: 5px; color: #e74c3c;
+        }
+        .content a[href$=".zip"]::before, .content a[href$=".rar"]::before {
+            content: '\f1c6'; /* Archive Icon */
+            font-family: "Font Awesome 6 Free"; font-weight: 900;
+            margin-right: 5px; color: #f39c12;
+        }
+
+        /* --- Images --- */
+        .content img {
+            max-width: 100%; height: auto; display: block;
+            margin: 30px auto; border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* --- Code Blocks --- */
+        pre {
+            background: var(--code-bg); color: #abb2bf;
+            padding: 20px; border-radius: 8px;
+            overflow-x: auto; font-family: 'Consolas', monospace; font-size: 0.95em;
+            margin: 25px 0; border: 1px solid #3e4451;
+        }
+        code { background: rgba(0,0,0,0.05); padding: 2px 6px; border-radius: 4px; font-family: 'Consolas', monospace; font-size: 0.9em; color: #c7254e; }
+        pre code { background: transparent; color: inherit; padding: 0; }
+
+        /* --- Lists & Quotes --- */
+        ul, ol { margin-bottom: 20px; padding-left: 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            margin: 30px 0; padding: 15px 25px;
+            background: #eef6fa; border-radius: 0 8px 8px 0;
+            font-style: italic; color: #555;
+        }
+        
+        /* --- Tables --- */
+        table { width: 100%; border-collapse: collapse; margin: 25px 0; font-family: 'Roboto', sans-serif; font-size: 0.95em; }
+        th, td { border: 1px solid #e1e4e8; padding: 12px 15px; text-align: left; }
+        th { background-color: #f8f9fa; font-weight: 700; color: var(--primary-color); }
+        tr:nth-child(even) { background-color: #fcfcfc; }
+
+        @media (max-width: 768px) {
+            .container { padding: 30px 20px; }
+            h1.article-title { font-size: 1.8em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="article-title">Microservices Core Concepts (Beginner)</h1>
+        <div class="content">
+            <blockquote><h4>Q1. What is a Microservices Architecture? How is it different from Monolithic?</h4><p><strong>Answer:</strong>Microservices is an architectural style where an application is broken into small,independent services,each responsible for a specific business function.Each service runs its own process and communicates via APIs.</p></blockquote><p><strong>In this project:</strong>Instead of one big app,we have separate services:</p><ul><li><p><code>user-service</code>— handles authentication &amp; user profiles</p></li><li><p><code>flight-ops-service</code>— manages flights &amp; instances</p></li><li><p><code>booking-service</code>— handles reservations</p></li><li><p><code>payment-service</code>— processes payments</p></li></ul><p><strong>Monolithic:</strong>All in one deployable unit—if payment breaks,everything goes down.<strong>Microservices:</strong>If payment-service fails,users can still search flights.</p><h4>Q2. What is a Service Registry and why do we need it?</h4><p><strong>Answer:</strong>A Service Registry is a database of available service instances and their network locations(host+port).Services register themselves on startup and deregister on shutdown.</p><p><strong>In this project:</strong>We use<strong>Eureka Server</strong>(<code>cloud/service-registry</code>).When<code>booking-service</code>needs to call<code>flight-ops-service</code>,it doesn't hardcode the URL—instead it asks Eureka:<em>"Where is flight-ops-service running?"</em></p><p><strong>Why needed:</strong>In dynamic environments(cloud,Docker),services get new IPs constantly.The registry keeps track automatically.</p><h4>Q3. What is an API Gateway and what role does it play?</h4><p><strong>Answer:</strong>An API Gateway is the single entry point for all client requests.It routes requests to the appropriate microservice,handles cross-cutting concerns like authentication,rate limiting,and CORS.</p><p><strong>In this project:</strong><code>cloud/api-gateway</code>sits in front of all services.The frontend never calls<code>booking-service:8082</code>directly—it calls<code>api-gateway:8080/api/bookings</code>,and the gateway routes it internally.</p><p><strong>Benefits:</strong>One place to manage security,logging,and routing instead of repeating in every service.</p><h4>Q4. What is a Config Server? Why centralize configuration?</h4><p><strong>Answer:</strong>A Config Server externalizes configuration from services into a central place(like a Git repo).All services fetch their config from it on startup.</p><p><strong>In this project:</strong><code>cloud/config-server</code>provides configuration to all services.Instead of each service having its own<code>application.properties</code>with database URLs,secrets,and ports,they all pull from a single source.</p><p><strong>Why:</strong>Change a DB URL in one place instead of redeploying 10 services.Also supports environment-specific configs(dev/prod).</p><h4>Q5. How do microservices communicate with each other?</h4><p><strong>Answer:</strong>Two main ways:</p><ol><li><p><strong>Synchronous</strong>— HTTP/REST (OpenFeign, RestTemplate) — caller waits for response</p></li><li><p><strong>Asynchronous</strong>— Message Broker (Kafka, RabbitMQ) — fire and forget</p></li></ol><p><strong>In this project:</strong></p><ul><li><p><code>booking-service</code>calls<code>flight-ops-service</code>via REST to get flight details</p></li><li><p><code>booking-service</code>calls<code>payment-service</code>via REST to process payment</p></li><li><p><code>notification-service</code>likely consumes events asynchronously after booking is confirmed</p></li></ul><p><strong>Rule of thumb:</strong>Use REST for real-time queries,messaging for events/notifications.</p><h4>Q6. What is the purpose of<code>pom.xml</code>at the root level in a Maven multi-module project?</h4><p><strong>Answer:</strong>The root<code>pom.xml</code>is the<strong>parent POM</strong>that defines shared dependencies,plugin versions,and build configuration for all child modules(services).</p><p><strong>In this project:</strong>The root<code>microservices/pom.xml</code>lists all services as modules:</p><figure><img src=""></figure><pre class="prettyprint linenums">user-service, booking-service, flight-ops-service, payment-service...</pre><p>All services inherit Spring Boot version,common dependencies(Spring Cloud,Lombok),and build settings from the parent.This prevents version conflicts across services.<br></p><h4>Q7. What is Inter-Service Communication? Give a real example.</h4><p><strong>Answer:</strong>When one microservice needs data from another,it makes a network call—this is inter-service communication.</p><p><strong>In this project — Booking Flow:</strong></p><ol><li><p>User clicks "Book Flight"</p></li><li><p><code>booking-service</code>calls<code>flight-ops-service</code>→<em>"Is flight FA101 available?"</em></p></li><li><p><code>booking-service</code>calls<code>seat-service</code>→<em>"Reserve seats 12A, 12B"</em></p></li><li><p><code>booking-service</code>calls<code>ancillary-service</code>→<em>"Add meal preference"</em></p></li><li><p><code>booking-service</code>calls<code>payment-service</code>→<em>"Charge $450"</em></p></li><li><p><code>booking-service</code>calls<code>notification-service</code>→<em>"Send confirmation email"</em></p></li></ol><p>Each service stays in its lane—single responsibility.</p><h4>Q8. What is Spring Cloud and why is it used with Spring Boot microservices?</h4><p><strong>Answer:</strong>Spring Cloud provides tools for building distributed systems on top of Spring Boot.It solves common microservices problems out of the box.</p><p><strong>Tools used in this project:</strong>|Spring Cloud Tool|Purpose||---|---||Eureka|Service Registry||Spring Cloud Gateway|API Gateway/Routing||Spring Cloud Config|Centralized Config||OpenFeign|Declarative HTTP client between services||Ribbon/LoadBalancer|Client-side load balancing|</p><p>Without Spring Cloud,you'd have to build all these from scratch.</p><h4>Q9. What does "Single Responsibility" mean in Microservices?</h4><p><strong>Answer:</strong>Each microservice should do<strong>one thing</strong>and do it well—own one bounded business domain.</p><p><strong>In this project:</strong></p><ul><li><p><code>user-service</code>— ONLY handles users, login, registration</p></li><li><p><code>seat-service</code>— ONLY handles cabin classes, seat maps, seat booking</p></li><li><p><code>pricing-service</code>— ONLY handles fare calculation</p></li><li><p><code>ancillary-service</code>— ONLY handles meals, insurance, add-ons</p></li></ul><p>If pricing logic is scattered across booking-service AND flight-ops-service,a fare rule change requires deploying multiple services.With single responsibility,change<code>pricing-service</code>only.</p><h4>Q10. What is a Health Check in Microservices?</h4><p><strong>Answer:</strong>A health check is an endpoint that reports whether a service is running correctly.Service registries(Eureka)and load balancers use it to route traffic only to healthy instances.</p><p><strong>In this project:</strong>Spring Boot Actuator is added to services.Hitting<code>/actuator/health</code>returns:</p><figure><img src=""></figure><pre class="prettyprint linenums">{"status":"UP"}</pre><p>Eureka pings this endpoint periodically.If<code>payment-service</code>returns<code>DOWN</code>,Eureka removes it from the registry and no new requests are routed to it.</p>
+        </div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const content = document.querySelector('.content');
+            const links = content.querySelectorAll('a');
+            links.forEach(link => {
+                if(link.innerText.toLowerCase().includes('download') || link.innerText.toLowerCase().includes('tải về')) {
+                    link.style.fontWeight = 'bold';
+                    link.style.textDecoration = 'underline';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

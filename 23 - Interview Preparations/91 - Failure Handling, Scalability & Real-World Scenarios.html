@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Failure Handling, Scalability & Real-World Scenarios</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f9f9f9;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --code-bg: #282c34;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.8;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 50px 60px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+        }
+
+        /* --- Header --- */
+        h1.article-title {
+            font-family: 'Merriweather', serif;
+            font-size: 2.4em;
+            color: var(--primary-color);
+            margin-bottom: 30px; /* Tăng margin lên chút vì đã bỏ dòng meta */
+            line-height: 1.3;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        /* --- Body Content --- */
+        .content { font-family: 'Merriweather', serif; font-size: 1.1em; color: #2c3e50; }
+        
+        .content h2 { margin-top: 40px; font-family: 'Roboto', sans-serif; font-weight: 700; color: var(--primary-color); border-left: 4px solid var(--accent-color); padding-left: 15px; }
+        .content h3 { margin-top: 30px; font-family: 'Roboto', sans-serif; font-weight: 600; }
+        .content p { margin-bottom: 20px; }
+
+        /* --- Links & Icons --- */
+        a { color: var(--accent-color); text-decoration: none; font-weight: 500; border-bottom: 1px dotted transparent; transition: all 0.2s; }
+        a:hover { border-bottom-color: var(--accent-color); color: #2980b9; }
+
+        /* Tự động thêm icon cho link */
+        .content a[href^="http"]:not([href*="udemy.com"])::after {
+            content: '\f35d'; /* Icon External Link */
+            font-family: "Font Awesome 6 Free"; font-weight: 900;
+            margin-left: 5px; font-size: 0.8em; opacity: 0.7;
+        }
+        .content a[href$=".pdf"]::before {
+            content: '\f1c1'; /* PDF Icon */
+            font-family: "Font Awesome 6 Free"; font-weight: 900;
+            margin-right: 5px; color: #e74c3c;
+        }
+        .content a[href$=".zip"]::before, .content a[href$=".rar"]::before {
+            content: '\f1c6'; /* Archive Icon */
+            font-family: "Font Awesome 6 Free"; font-weight: 900;
+            margin-right: 5px; color: #f39c12;
+        }
+
+        /* --- Images --- */
+        .content img {
+            max-width: 100%; height: auto; display: block;
+            margin: 30px auto; border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* --- Code Blocks --- */
+        pre {
+            background: var(--code-bg); color: #abb2bf;
+            padding: 20px; border-radius: 8px;
+            overflow-x: auto; font-family: 'Consolas', monospace; font-size: 0.95em;
+            margin: 25px 0; border: 1px solid #3e4451;
+        }
+        code { background: rgba(0,0,0,0.05); padding: 2px 6px; border-radius: 4px; font-family: 'Consolas', monospace; font-size: 0.9em; color: #c7254e; }
+        pre code { background: transparent; color: inherit; padding: 0; }
+
+        /* --- Lists & Quotes --- */
+        ul, ol { margin-bottom: 20px; padding-left: 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            margin: 30px 0; padding: 15px 25px;
+            background: #eef6fa; border-radius: 0 8px 8px 0;
+            font-style: italic; color: #555;
+        }
+        
+        /* --- Tables --- */
+        table { width: 100%; border-collapse: collapse; margin: 25px 0; font-family: 'Roboto', sans-serif; font-size: 0.95em; }
+        th, td { border: 1px solid #e1e4e8; padding: 12px 15px; text-align: left; }
+        th { background-color: #f8f9fa; font-weight: 700; color: var(--primary-color); }
+        tr:nth-child(even) { background-color: #fcfcfc; }
+
+        @media (max-width: 768px) {
+            .container { padding: 30px 20px; }
+            h1.article-title { font-size: 1.8em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="article-title">Failure Handling, Scalability & Real-World Scenarios</h1>
+        <div class="content">
+            <p><strong>Q11. Two users select the same last available seat at the same time. Walk me through exactly what happens in your system and how you prevent a double booking.</strong></p><p><strong>How to answer:</strong></p><blockquote><p>Both requests hit<code>api-gateway</code>simultaneously and reach<code>seat-service</code>.In<code>seat-service</code>,the seat record has a status field and a version number(optimistic locking).Both requests read the seat as<code>AVAILABLE</code>with version<code>1</code>.User A's request executes the update first—it changes status to<code>RESERVED</code>and increments version to<code>2</code>.User B's request tries to update where<code>version = 1</code>,but the version is now<code>2</code>,so the database rejects it with an optimistic lock exception.<code>seat-service</code>catches this and returns a 409 Conflict to the booking service,which tells User B"sorry,that seat is no longer available."No double booking happens.</p></blockquote><p><strong>Q12. Your system goes live and</strong><code><strong>booking-service</strong></code><strong>starts throwing errors. You look at the logs but they don't show the root cause. What tools and strategies would you use to debug this?</strong></p><p><strong>How to answer:</strong></p><blockquote><p>First I'd look at distributed tracing—using Zipkin or Sleuth,I'd find the trace ID from a failed booking request and trace it across services.This shows exactly where the request failed and how long each service took.If the trace shows<code>booking-service</code>timing out when calling<code>payment-service</code>,that narrows it down.Then I'd check<code>payment-service</code>logs with that trace ID.Next,I'd look at metrics—is<code>payment-service</code>showing elevated error rates or high latency in Grafana?Is the database connection pool exhausted?Structured logging helps here—if every log entry includes the trace ID,user ID,and booking ID,you can filter logs across services for a single failed transaction.</p></blockquote><p><strong>Q13. Your airline client says during peak hours (holiday season), the flight search is slow. How would you diagnose and fix this?</strong></p><p><strong>How to answer:</strong></p><blockquote><p>I'd start with metrics to identify the bottleneck—is the latency in<code>flight-ops-service</code>,in the database query,or in the network?If it's the database,I'd look at slow query logs and check if the flight search query is doing a full table scan.Adding indexes on frequently searched columns like departure city,arrival city,and date would help immediately.For the bigger picture,I'd add Redis caching for popular routes with a short TTL—if 10,000 people search MUM-DEL for the same date,that result should be cached,not recalculated.I'd also scale<code>flight-ops-service</code>horizontally—run multiple instances behind the load balancer.Eureka handles routing automatically.</p></blockquote><p><strong>Q14. How would you design the system so that if</strong><code><strong>notification-service</strong></code><strong>is down for an hour, no booking confirmation emails are lost?</strong></p><p><strong>How to answer:</strong></p><blockquote><p>This is where a message queue like RabbitMQ or Kafka becomes essential.Instead of<code>booking-service</code>calling<code>notification-service</code>directly,it publishes a"booking-confirmed"message to a queue.The message sits in the queue durably—even if<code>notification-service</code>is down,the message is not lost.When<code>notification-service</code>comes back up,it reads the queued messages and sends all the pending emails.The queue acts as a buffer.You'd configure the queue with message persistence so messages survive even if the broker restarts.This is the core value of async messaging—temporal decoupling between services.</p></blockquote><p><strong>Q15. Your</strong><code><strong>user-service</strong></code><strong>issues JWT tokens. What happens if a user's account is suspended mid-session while their JWT is still valid?</strong></p><p><strong>How to answer:</strong></p><blockquote><p>This is a known limitation of stateless JWTs—once issued,they're valid until expiry,and you can't"recall"them from the server side.Solutions involve trade-offs.The simplest is keeping JWT expiry short—15 minutes—and using refresh tokens.When the account is suspended,you invalidate the refresh token.The user can't get a new access token after the current one expires.For immediate revocation,you can maintain a token blacklist(a Redis set of revoked JTIs—JWT IDs).Every request,the gateway checks if the JTI is in the blacklist.This adds latency(a Redis lookup per request)but gives you instant revocation.The right approach depends on how sensitive the use case is.</p></blockquote><p><strong>Q16. A new requirement says: "show users the real-time price as they add ancillaries like meals and seat upgrades." How would you architect this?</strong></p><p><strong>How to answer:</strong></p><blockquote><p>The frontend would maintain a"booking cart"state—selected flight,cabin class,seat,and ancillaries.Every time the user adds or removes an ancillary,the frontend sends the current cart to a<code>/pricing/quote</code>endpoint.<code>pricing-service</code>receives the cart,calculates the base fare plus ancillary costs plus taxes,and returns a real-time total.The key is making this endpoint fast—it should be stateless(no database writes),just compute and return.You could optimize further by breaking the price into components on the frontend and only recalculating the delta when an ancillary is toggled,rather than recalculating everything from scratch.</p></blockquote><p><strong>Q17. How would you handle a case where a flight gets cancelled by the airline, and all bookings on that flight need to be automatically refunded?</strong></p><p><strong>How to answer:</strong></p><blockquote><p>The flight cancellation comes in through<code>flight-ops-service</code>.The service updates the flight status to<code>CANCELLED</code>and publishes a"flight-cancelled"event with the flight ID.<code>booking-service</code>subscribes to this event,queries all confirmed bookings for that flight,and for each booking,publishes a"refund-required"event with the booking ID and payment reference.<code>payment-service</code>subscribes to refund events and initiates the refund through the payment gateway.Once the refund is processed,<code>payment-service</code>publishes a"refund-completed"event.<code>booking-service</code>updates the booking status to<code>CANCELLED-REFUNDED</code>,and<code>notification-service</code>sends the refund confirmation to each passenger.This entire flow is event-driven and asynchronous.</p></blockquote><p><strong>Q18. Your system stores passenger data — name, passport number, payment details. What are your responsibilities around data security in this microservices architecture?</strong></p><p><strong>How to answer:</strong></p><blockquote><p>Several layers.First,data in transit must be encrypted—all inter-service communication should use HTTPS/TLS,not plain HTTP,even inside the cluster.Second,sensitive data at rest—passport numbers and payment card data—must be encrypted in the database.For payment data,ideally you don't store card numbers at all—you use a tokenization service(like Stripe)that stores cards and gives you a token.Third,access control—<code>booking-service</code>shouldn't have access to the<code>payment-service</code>database and vice versa(database-per-service enforces this).Fourth,secrets like database passwords and API keys must never be hardcoded—use a secrets manager.Finally,audit logs for all access to sensitive data.</p></blockquote><p><strong>Q19. An interviewer asks you to design a "rebooking" feature — if a flight is cancelled, the system automatically books the passenger on the next available flight. How would you approach this?</strong></p><p><strong>How to answer:</strong></p><blockquote><p>When<code>flight-ops-service</code>publishes the"flight-cancelled"event,<code>booking-service</code>handles it.For each affected booking,instead of just issuing a refund,a rebooking workflow starts.It calls<code>flight-ops-service</code>to find alternative flights on the same route within the next 24-48 hours.If seats are available on an alternative flight,it attempts to reserve a seat(same class or next available).If successful,the original booking is updated to the new flight and a"rebooking-confirmed"notification is sent.If no alternatives are found,it falls back to a refund.This is a saga—multi-step workflow with compensation at each failure point.The complexity is handling failures mid-saga and ensuring idempotency so rebooking doesn't trigger twice.</p></blockquote><p><strong>Q20. Someone asks you: "what would you do differently if you built this system again from scratch?" How do you answer?</strong></p><p><strong>How to answer:</strong></p><blockquote><p>Honestly,I'd invest earlier in observability—structured logging with a consistent format,distributed tracing from day one,and a proper metrics dashboard.In the beginning,debugging was harder than it needed to be because logs weren't correlated by trace ID.I'd also think more carefully about the event schema upfront—once you start publishing events between services,changing the event structure is hard because multiple services depend on it.I'd version events from the start.And I'd set up the CI/CD pipeline before writing much code—every service should have automated tests running on every commit.The architecture is solid,but the operational tooling around it is as important as the code itself.</p></blockquote>
+        </div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const content = document.querySelector('.content');
+            const links = content.querySelectorAll('a');
+            links.forEach(link => {
+                if(link.innerText.toLowerCase().includes('download') || link.innerText.toLowerCase().includes('tải về')) {
+                    link.style.fontWeight = 'bold';
+                    link.style.textDecoration = 'underline';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
